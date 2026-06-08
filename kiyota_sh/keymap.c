@@ -31,6 +31,40 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 enum layers { _BASE, _QWERTY, _MEDIA, _SYM, _CONFIG };
 
+bool rgb_matrix_indicators_user(void) {
+    uint8_t layer = get_highest_layer(layer_state);
+    uint8_t default_layer = get_highest_layer(default_layer_state);
+
+    HSV hsv = (HSV){255, 255, 255};
+
+    switch (default_layer) {
+        case _BASE:
+            hsv = (HSV){181, 133, 191};
+            break;
+
+        case _QWERTY:
+            hsv = (HSV){128, 255, 191};
+            break;
+    }
+
+    switch (layer) {
+        case _MEDIA:
+            hsv = (HSV){37, 133, 191};
+            break;
+
+        case _SYM:
+            hsv = (HSV){94, 137, 191};
+            break;
+
+        case _CONFIG:
+            hsv = (HSV){251, 133, 191};
+            break;
+    }
+
+    rgb_matrix_sethsv_noeeprom(hsv.h, hsv.s, hsv.v);
+    return false;
+}
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT_split_3x6_3_ex2(
   //,--------------------------------------------------------------.  ,--------------------------------------------------------------.
@@ -62,9 +96,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,--------------------------------------------------------------.  ,--------------------------------------------------------------.
       _______,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5, KC_HOME,    KC_PGUP,    KC_6,    KC_7,    KC_8,    KC_9,    KC_0, _______,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-      _______, XXXXXXX, KC_MSEL, KC_MPRV, KC_MNXT, KC_MPLY, KC_END,     KC_PGDN, KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, _______, _______,
+      _______, XXXXXXX, XXXXXXX, KC_BRIU, KC_VOLU, KC_MNXT, KC_END,     KC_PGDN, KC_LEFT, KC_DOWN,   KC_UP, KC_RGHT, _______, _______,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-      _______, XXXXXXX, XXXXXXX, KC_VOLD, KC_VOLU, KC_MUTE,                      XXXXXXX, XXXXXXX, _______, _______, _______, _______,
+      _______, XXXXXXX, XXXXXXX, KC_BRID, KC_VOLD, KC_MPRV,                      KC_MPLY, KC_MUTE, _______, _______, _______, _______,
   //|--------+--------+--------+--------+--------+--------+--------.  `--------+--------+--------+--------+--------+--------+--------|
                                           KC_LGUI, _______,  KC_SPC,     KC_ENT, LT_CONF, KC_RALT
                                       //`--------------------------'  `--------------------------'
@@ -88,7 +122,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
       RM_TOGG, RM_HUEU, RM_SATU, RM_VALU, XXXXXXX, XXXXXXX, DF_CLMK,    DF_QWTY, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-      RM_NEXT, RM_HUED, RM_SATD, RM_VALD, XXXXXXX, QK_BOOT,                      QK_BOOT, XXXXXXX, XXXXXXX, KC_WAKE, KC_SLEP,  KC_PWR,
+      RM_NEXT, RM_HUED, RM_SATD, RM_VALD, XXXXXXX, QK_BOOT,                      QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_SLEP,
   //|--------+--------+--------+--------+--------+--------+--------.  `--------+--------+--------+--------+--------+--------+--------|
                                           XXXXXXX, _______, KC_LALT,     KC_ENT, _______, XXXXXXX
                                       //`--------------------------'  `--------------------------'
@@ -97,9 +131,40 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 #ifdef ENCODER_MAP_ENABLE
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-  [_BASE] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
-  [_MED] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
-  [_SYM] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
-  [_CONFIG] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
+
+    [_BASE] = {
+        ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
+        ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
+        ENCODER_CCW_CW(RM_VALD, RM_VALU),
+        ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
+    },
+
+    [_QWERTY] = {
+        ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
+        ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
+        ENCODER_CCW_CW(RM_VALD, RM_VALU),
+        ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
+    },
+
+    [_MEDIA] = {
+        ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
+        ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
+        ENCODER_CCW_CW(RM_VALD, RM_VALU),
+        ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
+    },
+
+    [_SYM] = {
+        ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
+        ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
+        ENCODER_CCW_CW(RM_VALD, RM_VALU),
+        ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
+    },
+
+    [_CONFIG] = {
+        ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
+        ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
+        ENCODER_CCW_CW(RM_VALD, RM_VALU),
+        ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
+    },
 };
 #endif
